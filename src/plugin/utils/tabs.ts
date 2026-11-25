@@ -12,6 +12,7 @@ import {createTabKey} from '../../tab-key';
 const CUSTOM_ID_REGEXP = /\[?{ ?#(\S+) ?}]?/;
 
 const sluggersStorage = new Map<string, GithubSlugger>();
+const tabKeys = new WeakMap<RuntimeTab, string>();
 
 function findCustomAnchor(name: string): RegExpMatchArray | null {
     return name.match(CUSTOM_ID_REGEXP);
@@ -116,12 +117,28 @@ export function observeTabName(
 }
 
 /**
+ * Keys unique within one tabs block: titles can share a slug (`-1 floor`, `1 floor`).
+ * Custom anchors go first to keep their exact key.
+ * @param tabs - Tabs of one block
+ * @returns void
+ */
+export function assignTabKeys(tabs: RuntimeTab[]): void {
+    const slugger = new GithubSlugger();
+    const isCustom = (tab: RuntimeTab) => Boolean(parseName(tab.name).customAnchor);
+    const ordered = [...tabs.filter(isCustom), ...tabs.filter((tab) => !isCustom(tab))];
+
+    for (const tab of ordered) {
+        tabKeys.set(tab, slugger.slug(createTabKey(getRawId(tab))));
+    }
+}
+
+/**
  * Canonical slug key used in state (localStorage, query).
  * @param tab - Runtime tab
  * @returns Canonical slug key
  */
 export function getTabKey(tab: RuntimeTab): string {
-    return createTabKey(getRawId(tab));
+    return tabKeys.get(tab) ?? createTabKey(getRawId(tab));
 }
 
 /**

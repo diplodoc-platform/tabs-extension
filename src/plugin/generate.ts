@@ -2,6 +2,7 @@ import type {StateCore, Token} from './markdown-it';
 import type {RuntimeTab} from './types';
 import type {TabsGenerationProps} from './variants/types';
 
+import {assignTabKeys} from './utils';
 import {generateTokensByType} from './variants';
 
 /**
@@ -17,6 +18,8 @@ export function generateTabsTokens(
     state: StateCore,
     props: TabsGenerationProps,
 ): Token[] {
+    assignTabKeys(tabs);
+
     const tokens = generateTokensByType(props.variant)(tabs, state, props);
 
     return tokens;
