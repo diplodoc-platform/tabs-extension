@@ -241,6 +241,38 @@ describe('Testing runtime features', () => {
         },
     );
 
+    it('selects the target tab by id and by arrow keys when one block repeats a key', () => {
+        document.body.innerHTML = renderWithTabsPlugin([
+            '{% list tabs %}',
+            '',
+            '- asdf',
+            '',
+            '- -asdf',
+            '',
+            '{% endlist %}',
+        ]);
+
+        const [first, second] = Array.from(
+            document.querySelectorAll<HTMLElement>(`.${TAB_CLASSNAME}`),
+        );
+        // HTML built before keys became unique within a block
+        second.setAttribute(TAB_DATA_KEY, 'asdf');
+        const press = (tab: HTMLElement, key: string) =>
+            tab.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true}));
+
+        tabController.selectTabById(second.getAttribute(TAB_DATA_ID) ?? '');
+        expect(first.classList.contains('active')).not.toBeTruthy();
+        expect(second.classList.contains('active')).toBeTruthy();
+
+        press(second, 'ArrowLeft');
+        expect(first.classList.contains('active')).toBeTruthy();
+        expect(second.classList.contains('active')).not.toBeTruthy();
+
+        press(first, 'ArrowRight');
+        expect(first.classList.contains('active')).not.toBeTruthy();
+        expect(second.classList.contains('active')).toBeTruthy();
+    });
+
     it('should save the state of grouped tabs by selecting tab[1]', () => {
         tabController.selectTab(getTabDataOrThrow(tabs[1]));
         expect(tabs[0].classList.contains('active')).not.toBeTruthy();
