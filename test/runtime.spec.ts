@@ -377,6 +377,53 @@ describe('Testing runtime features', () => {
         ]);
     });
 
+    it('keeps restored radio tabs open on repeated restores and still allows interactive toggling', () => {
+        document.body.innerHTML = renderWithTabsPlugin(`
+{% list tabs group=radio-restore radio %}
+
+- First {selected}
+
+  First content.
+
+- Second
+
+  Second content.
+
+{% endlist %}
+`);
+        tabController.onPageChanged();
+
+        const radioTabs = document.querySelectorAll<HTMLElement>(
+            `[${GROUP_DATA_KEY}="radio-restore"] > .${TAB_CLASSNAME}`,
+        );
+        const checkSelection = (checked: boolean[]) => {
+            expect(Array.from(radioTabs, (tab) => tab.querySelector('input')?.checked)).toEqual(
+                checked,
+            );
+            expect(
+                Array.from(radioTabs, (tab) =>
+                    tab.nextElementSibling?.classList.contains('active'),
+                ),
+            ).toEqual(checked);
+        };
+        const first = {key: 'first', variant: TabsVariants.Radio};
+        const second = {key: 'second', variant: TabsVariants.Radio};
+
+        checkSelection([true, false]);
+        tabController.restoreTabs({'radio-restore': first});
+        checkSelection([true, false]);
+        tabController.restoreTabs({'radio-restore': first});
+        checkSelection([true, false]);
+
+        tabController.restoreTabs({'radio-restore': second});
+        checkSelection([false, true]);
+        tabController.restoreTabs({'radio-restore': second});
+        checkSelection([false, true]);
+
+        tabController.selectTab({group: 'radio-restore', ...second});
+        checkSelection([false, false]);
+    });
+
     it('should restore the state of grouped tabs from localStorage', () => {
         tabController.selectTab(getTabDataOrThrow(tabs[2]));
         expect(tabs[0].classList.contains('active')).not.toBeTruthy();
