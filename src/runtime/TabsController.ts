@@ -265,6 +265,7 @@ export class TabsController {
 
     /**
      * Apply saved state: select each tab in tabsHistory (e.g. after navigation).
+     * A saved radio tab stays open when the same state is restored again.
      * @param tabsHistory - Group -> { key, variant } map
      * @returns void
      */
@@ -617,9 +618,9 @@ export class TabsController {
                 const input = title.children.item(0) as HTMLInputElement;
 
                 if (title === tab) {
-                    const checked = input.checked;
+                    const shouldClose = input.checked && !this._isRestoringTabs;
 
-                    if (checked) {
+                    if (shouldClose) {
                         title.classList.remove('active');
                         content?.classList.remove('active');
 
