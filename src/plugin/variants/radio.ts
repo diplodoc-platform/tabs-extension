@@ -110,9 +110,9 @@ export const radio: TabsTokensGenerator = (
         );
         tabOpen.attrSet('role', 'tab');
         tabOpen.attrSet('aria-controls', tabPanelId);
-        tabOpen.attrSet('aria-selected', 'false');
+        tabOpen.attrSet('aria-selected', String(didTabHasActiveAttr));
         tabOpen.attrSet('tabindex', i === 0 ? '0' : '-1');
-        tabOpen.attrSet(TAB_ACTIVE_KEY, 'false');
+        tabOpen.attrSet(TAB_ACTIVE_KEY, String(didTabHasActiveAttr));
         tabPanelOpen.attrSet('id', tabPanelId);
         tabPanelOpen.attrSet('class', TAB_PANEL_CLASSNAME);
         tabPanelOpen.attrSet('role', 'tabpanel');
