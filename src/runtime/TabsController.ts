@@ -617,32 +617,20 @@ export class TabsController {
 
                 const input = title.children.item(0) as HTMLInputElement;
 
-                if (title === tab) {
-                    const shouldClose = input.checked && !this._isRestoringTabs;
+                const isTarget = title === tab;
+                const isOpen = isTarget && (this._isRestoringTabs || !input.defaultChecked);
 
-                    if (shouldClose) {
-                        title.classList.remove('active');
-                        content?.classList.remove('active');
+                // History traversal can restore checked independently of the checked attribute.
+                input.checked = isOpen;
+                input.defaultChecked = isOpen;
+                title.classList.toggle(ACTIVE_CLASSNAME, isOpen);
+                content?.classList.toggle(ACTIVE_CLASSNAME, isOpen);
+                title.setAttribute('aria-selected', String(isOpen));
+                title.dataset.diplodocIsActive = String(isOpen);
 
-                        input.removeAttribute('checked');
-                    } else {
-                        title.classList.add('active');
-                        content?.classList.add('active');
-
-                        input.setAttribute('checked', 'true');
-                    }
-
-                    continue;
+                if (!isTarget) {
+                    updated++;
                 }
-
-                if (input.hasAttribute('checked')) {
-                    title.classList.remove('active');
-                    content?.classList.remove('active');
-
-                    input.removeAttribute('checked');
-                }
-
-                updated++;
             }
         });
 

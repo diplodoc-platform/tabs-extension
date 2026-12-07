@@ -400,6 +400,9 @@ describe('Testing runtime features', () => {
             expect(Array.from(radioTabs, (tab) => tab.querySelector('input')?.checked)).toEqual(
                 checked,
             );
+            expect(Array.from(radioTabs, (tab) => tab.getAttribute('aria-selected'))).toEqual(
+                checked.map(String),
+            );
             expect(
                 Array.from(radioTabs, (tab) =>
                     tab.nextElementSibling?.classList.contains('active'),
@@ -410,6 +413,15 @@ describe('Testing runtime features', () => {
         const second = {key: 'second', variant: TabsVariants.Radio};
 
         checkSelection([true, false]);
+
+        // Browsers can restore live form values on Back without changing the markup.
+        const inputs = document.querySelectorAll<HTMLInputElement>(
+            `[${GROUP_DATA_KEY}="radio-restore"] input[type="radio"]`,
+        );
+        inputs[0].checked = false;
+        inputs[1].checked = true;
+        expect(Array.from(inputs, (input) => input.defaultChecked)).toEqual([true, false]);
+
         tabController.restoreTabs({'radio-restore': first});
         checkSelection([true, false]);
         tabController.restoreTabs({'radio-restore': first});
@@ -420,8 +432,14 @@ describe('Testing runtime features', () => {
         tabController.restoreTabs({'radio-restore': second});
         checkSelection([false, true]);
 
+        // Closing and reopening follows the panel even when Back changed only the live input.
+        inputs[1].checked = false;
         tabController.selectTab({group: 'radio-restore', ...second});
         checkSelection([false, false]);
+
+        inputs[1].checked = true;
+        tabController.selectTab({group: 'radio-restore', ...second});
+        checkSelection([false, true]);
     });
 
     it('should restore the state of grouped tabs from localStorage', () => {
