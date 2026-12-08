@@ -121,6 +121,7 @@ export const radio: TabsTokensGenerator = (
         tabOpen.attrSet(TAB_DATA_VERTICAL_TAB, 'true');
 
         if (didTabHasActiveAttr) {
+            tabOpen.attrJoin('class', ACTIVE_CLASSNAME);
             tabOpen.attrSet(TAB_FORCED_OPEN, 'true');
             verticalTabInput.attrSet('checked', 'true');
             tabPanelOpen.attrJoin('class', ACTIVE_CLASSNAME);

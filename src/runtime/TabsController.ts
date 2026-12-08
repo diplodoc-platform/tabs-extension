@@ -8,7 +8,6 @@ import {
     TABS_CLASSNAME,
     TABS_DROPDOWN_SELECT,
     TABS_LIST_CLASSNAME,
-    TABS_RADIO_CLASSNAME,
     TAB_CLASSNAME,
     TAB_DATA_ID,
     TAB_DATA_KEY,
@@ -31,7 +30,6 @@ const Selector = {
     TAB_LIST: `.${TABS_LIST_CLASSNAME}`,
     TAB: `.${TAB_CLASSNAME}`,
     TAB_PANEL: `.${TAB_PANEL_CLASSNAME}`,
-    VERTICAL_TABS: `.${TABS_RADIO_CLASSNAME}`,
 };
 
 /**
@@ -265,7 +263,7 @@ export class TabsController {
 
     /**
      * Apply saved state: select each tab in tabsHistory (e.g. after navigation).
-     * A saved radio tab stays open when the same state is restored again.
+     * A saved radio preference opens that tab again, even after it was manually closed.
      * @param tabsHistory - Group -> { key, variant } map
      * @returns void
      */
@@ -592,18 +590,19 @@ export class TabsController {
     private updateHTMLRadio(tab: Required<Tab>, target: HTMLElement | undefined) {
         const {group, key} = tab;
 
-        const {isForced, root} = this.didTabOpenForce(target);
+        const radioGroup = `[${TAB_DATA_VARIANT}="${TabsVariants.Radio}"][${GROUP_DATA_KEY}="${escapeCssAttrValue(group)}"]`;
+        const tabs = Array.from(
+            this._document.querySelectorAll<HTMLElement>(`${radioGroup} > ${Selector.TAB}`),
+        ).filter((title) => title.getAttribute(TAB_DATA_KEY) === key);
+        const clicked = target?.closest<HTMLElement>(Selector.TAB);
+        const selectedInput = (clicked ?? tabs[0])?.querySelector<HTMLInputElement>(
+            'input[type="radio"]',
+        );
+        if (!selectedInput) return 0;
 
-        let tabs = findTabsByGroupAndKey(this._document, group, key);
-        if (isForced) {
-            tabs = tabs.filter(
-                (el) => (el as HTMLElement).getAttribute(TAB_FORCED_OPEN) === 'true',
-            );
-        }
-
-        if (isForced) {
-            root?.removeAttribute(TAB_FORCED_OPEN);
-        }
+        // History traversal can restore the live checked property independently of the markup.
+        const open = this._isRestoringTabs || !selectedInput.defaultChecked;
+        clicked?.removeAttribute(TAB_FORCED_OPEN);
 
         let updated = 0;
 
@@ -618,9 +617,8 @@ export class TabsController {
                 const input = title.children.item(0) as HTMLInputElement;
 
                 const isTarget = title === tab;
-                const isOpen = isTarget && (this._isRestoringTabs || !input.defaultChecked);
+                const isOpen = isTarget && open;
 
-                // History traversal can restore checked independently of the checked attribute.
                 input.checked = isOpen;
                 input.defaultChecked = isOpen;
                 title.classList.toggle(ACTIVE_CLASSNAME, isOpen);
@@ -798,22 +796,6 @@ export class TabsController {
             scrollableParent.scrollLeft + leftDelta - scrollLeftDelta,
             scrollableParent.scrollTop + topDelta - scrollTopDelta,
         );
-    }
-
-    private didTabOpenForce(target?: HTMLElement) {
-        if (!target) {
-            return {};
-        }
-
-        if (target.dataset.diplodocForced) {
-            return {root: target, isForced: true};
-        }
-
-        const root = target.dataset.diplodocVerticalTab ? target : target.parentElement;
-
-        const isForced = typeof root?.dataset.diplodocForced !== 'undefined';
-
-        return {root, isForced};
     }
 
     private fireSelectTabEvent(tab: Required<Tab>, diplodocId?: string) {

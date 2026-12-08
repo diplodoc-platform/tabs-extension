@@ -733,3 +733,85 @@ describe('Dropdown accessibility', () => {
         expect(select?.textContent).toBe(first.textContent);
     });
 });
+
+describe('radio group synchronization', () => {
+    const pair = (config: string, selected = false) =>
+        renderWithTabsPlugin(`{% list tabs ${config} %}
+
+- First${selected ? ' {selected}' : ''}
+
+  First content
+
+- Second
+
+  Second content
+
+{% endlist %}`);
+
+    const radio = 'radio group=sync';
+    const first = {group: 'sync', key: 'first', variant: TabsVariants.Radio};
+
+    it('synchronizes both lists from the clicked copy, including after restoration', () => {
+        const doc = document.implementation.createHTMLDocument();
+        doc.body.innerHTML = pair(radio, true) + pair(radio);
+        const controller = new TabsController(doc);
+        const titles = Array.from(doc.querySelectorAll<HTMLElement>('[role="tab"]'));
+        const check = (expected: boolean[]) => {
+            titles.forEach((title, index) => {
+                const open = expected[index];
+                const input = title.querySelector('input');
+                expect(input?.checked).toBe(open);
+                expect(input?.defaultChecked).toBe(open);
+                expect(title.classList.contains('active')).toBe(open);
+                expect(title.nextElementSibling?.classList.contains('active')).toBe(open);
+                expect(title.getAttribute('aria-selected')).toBe(String(open));
+                expect(title.dataset.diplodocIsActive).toBe(String(open));
+            });
+        };
+
+        titles[2].querySelector('label')?.click();
+        check([true, false, true, false]);
+        titles[0].click();
+        check([false, false, false, false]);
+
+        controller.restoreTabs({sync: first});
+        check([true, false, true, false]);
+        titles[2].click();
+        check([false, false, false, false]);
+    });
+
+    it('uses the first matching radio for an API toggle across both lists', () => {
+        const doc = document.implementation.createHTMLDocument();
+        doc.body.innerHTML = pair(radio, true) + pair(radio);
+        const controller = new TabsController(doc);
+
+        controller.selectTab(first);
+        expect(Array.from(doc.querySelectorAll('input'), (input) => input.checked)).toEqual([
+            false,
+            false,
+            false,
+            false,
+        ]);
+    });
+
+    it('leaves other variants, nested groups and unknown radio keys alone', () => {
+        const doc = document.implementation.createHTMLDocument();
+        doc.body.innerHTML = pair('group=sync') + pair(radio);
+        const regular = doc.querySelector('[data-diplodoc-variant="regular"]');
+        const outer = doc.querySelector('[data-diplodoc-variant="radio"]');
+        const panel = outer?.querySelector('[role="tabpanel"]');
+        if (!regular || !outer || !panel) throw new Error('Expected regular and radio lists');
+        panel.innerHTML = pair('radio group=nested');
+
+        const regularHtml = regular.innerHTML;
+        const nestedHtml = panel.innerHTML;
+        const controller = new TabsController(doc);
+        controller.selectTab({...first, key: 'unknown'});
+        expect(outer.querySelector('input')?.checked).toBe(false);
+
+        controller.selectTab(first);
+        expect(outer.querySelector('input')?.checked).toBe(true);
+        expect(regular.innerHTML).toBe(regularHtml);
+        expect(panel.innerHTML).toBe(nestedHtml);
+    });
+});
