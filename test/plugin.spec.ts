@@ -133,6 +133,39 @@ describe('plugin', () => {
         });
     });
 
+    it('renders the authored radio selection before the runtime starts', () => {
+        const doc = document.implementation.createHTMLDocument();
+        doc.body.innerHTML = html(dd`
+            {% list tabs radio %}
+
+            - First
+
+              First content
+
+            - Second {selected}
+
+              Second content
+
+            {% endlist %}
+        `);
+
+        const tabs = Array.from(doc.querySelectorAll('[role="tab"]'));
+        expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true']);
+        expect(tabs.map((tab) => tab.getAttribute('data-diplodoc-is-active'))).toEqual([
+            'false',
+            'true',
+        ]);
+        expect(tabs.map((tab) => tab.querySelector('input')?.defaultChecked)).toEqual([
+            false,
+            true,
+        ]);
+        expect(
+            Array.from(doc.querySelectorAll('[role="tabpanel"]'), (panel) =>
+                panel.classList.contains('active'),
+            ),
+        ).toEqual([false, true]);
+    });
+
     it.each(['regular', 'radio', 'accordion', 'dropdown'] as const)(
         '%s links each panel and its tab label across separate renders',
         (variant) => {
