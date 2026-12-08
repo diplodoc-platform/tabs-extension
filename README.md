@@ -217,6 +217,8 @@ You can set your own keys for tabs with this statement:
 {% endlist %}
 ```
 
+Keys are unique within one tabs block: a repeated key gets a numeric suffix in tab order (`-1 floor` and `1 floor` get `1-floor` and `1-floor-1`), and custom keys are assigned first.
+
 ## React component for easy installation
 
 ```tsx
