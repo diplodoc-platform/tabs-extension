@@ -150,6 +150,7 @@ describe('plugin', () => {
         `);
 
         const tabs = Array.from(doc.querySelectorAll('[role="tab"]'));
+        expect(tabs.map((tab) => tab.classList.contains('active'))).toEqual([false, true]);
         expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true']);
         expect(tabs.map((tab) => tab.getAttribute('data-diplodoc-is-active'))).toEqual([
             'false',
