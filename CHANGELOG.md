@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.0.1](https://github.com/diplodoc-platform/tabs-extension/compare/v4.0.0...v4.0.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **tabs:** keep restored radio selection open ([ebe1b60](https://github.com/diplodoc-platform/tabs-extension/commit/ebe1b6034165da2c652bcd817a34ba22d9e84203))
+* **tabs:** synchronize radio lists from the selected copy ([ff87d09](https://github.com/diplodoc-platform/tabs-extension/commit/ff87d09648851eaf46ae4f6ed1b97ef12fd6399c))
+* **tabs:** synchronize radio state after browser history restoration ([b2bffb2](https://github.com/diplodoc-platform/tabs-extension/commit/b2bffb2bcc09a1adcd1dd3e2d29de9c7b392e00a))
+
 ## [4.0.0](https://github.com/diplodoc-platform/tabs-extension/compare/v3.10.8...v4.0.0) (2026-11-26)
 
 
