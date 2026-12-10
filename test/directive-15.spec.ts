@@ -23,6 +23,8 @@ describe('tabs directives on markdown-it 15', () => {
             const body = '\n- First\n\n  One\n\n- Second {selected}\n\n  Two\n\n';
             const old = parse(`{% list tabs ${variant} group=shared %}${body}{% endlist %}`);
             const current = parse(`:::tabs {variant=${variant} group="shared"}${body}:::`);
+            expect(old.tokens[0].markup).toBe('{%');
+            expect(current.tokens[0].markup).toBe(':::tabs');
             expect(current.html).toBe(old.html);
             expect(current.calls).toEqual(old.calls);
             expect(current.env).toEqual(old.env);
@@ -74,6 +76,9 @@ describe('tabs directives on markdown-it 15', () => {
         const source =
             '{% list tabs %}\n\n- Outer\n\n  :::tabs\n\n  - Inner\n\n    Text\n\n  :::\n\n{% endlist %}';
         const result = parse(source);
+        expect(
+            result.tokens.filter(({type}) => type === 'tabs_open').map(({markup}) => markup),
+        ).toEqual(['{%', ':::tabs']);
         expect(result.html.match(/class="yfm-tabs/g)).toHaveLength(2);
         expect(result.html).toContain('Inner');
         expect(result.html).not.toContain('yfm_tabs_directive');
