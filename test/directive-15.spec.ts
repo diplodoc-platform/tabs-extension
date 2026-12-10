@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vitest';
 import {transform} from '../src/plugin/transform';
 const features = {enabledVariants: {regular: true, radio: true, dropdown: true, accordion: true}};
 describe('tabs directives on markdown-it 15', () => {
-    function parse(source: string, directiveSyntax: 'enabled' | 'only' = 'enabled') {
+    function parse(source: string, directiveSyntax: 'disabled' | 'enabled' | 'only' = 'enabled') {
         const calls: string[] = [];
         const env = {};
         const md = new Constructor();
@@ -58,11 +58,19 @@ describe('tabs directives on markdown-it 15', () => {
         expect(output).not.toContain('class="yfm-tabs');
         expect(reasons).toHaveLength(1);
     });
-    it('only mode keeps legacy literal while parsing colon', () => {
-        expect(parse('{% list tabs %}\n\n- A\n\n{% endlist %}', 'only').html).toContain(
-            '{% list tabs %}',
+    it.each([
+        ['only', ':::tabs', '{% list tabs %}'],
+        ['disabled', '{%', ':::tabs'],
+    ] as const)('should preserve the accepted markup in %s mode', (mode, markup, literal) => {
+        const {tokens, html} = parse(
+            '{% list tabs %}\n\n- A\n\n{% endlist %}\n\n:::tabs\n\n- B\n\n:::',
+            mode,
         );
-        expect(parse(':::tabs\n\n- A\n\n:::', 'only').html).toContain('yfm-tabs');
+        expect(
+            tokens.filter(({type}) => type === 'tabs_open').map((token) => token.markup),
+        ).toEqual([markup]);
+        expect(html).toContain('yfm-tabs');
+        expect(html).toContain(literal);
     });
     it('handles ordered and nested colon tabs', () => {
         const result = parse(
