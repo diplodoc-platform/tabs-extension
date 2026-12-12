@@ -251,6 +251,7 @@ export function transform(options: Partial<PluginOptions> = {}): TabsPlugin | Ta
                         runId,
                         generateID,
                     });
+                    tabsTokens[0].markup = markers.has(tokens[i]) ? ':::tabs' : '{%';
 
                     // Remove tokens including any list closing tokens after endlist
                     state.tokens.splice(i, match.removeCount, ...tabsTokens);
