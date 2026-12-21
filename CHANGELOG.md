@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.2](https://github.com/diplodoc-platform/tabs-extension/compare/v4.0.1...v4.0.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **parser:** preserve the source markup of tab groups ([c4612b8](https://github.com/diplodoc-platform/tabs-extension/commit/c4612b8bbd50a6d95ebb69fd09de594c00f68c4a))
+
 ## [4.0.1](https://github.com/diplodoc-platform/tabs-extension/compare/v4.0.0...v4.0.1) (2026-12-09)
 
 
