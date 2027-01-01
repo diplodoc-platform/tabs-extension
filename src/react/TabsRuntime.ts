@@ -15,10 +15,6 @@ import {useDiplodocTabs} from './useDiplodocTabs';
  * @returns null (component renders nothing)
  */
 export function TabsRuntime(props: Partial<TabsControllerOptions> & {router?: object} = {}) {
-    if (typeof window === 'undefined') {
-        return null;
-    }
-
     const tabs = useDiplodocTabs();
 
     useEffect(() => {

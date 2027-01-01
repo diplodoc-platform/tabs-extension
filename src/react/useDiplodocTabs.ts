@@ -15,63 +15,63 @@ import {GLOBAL_SYMBOL} from '../common';
 
 export type {Tab};
 
+const getController = () => (typeof window === 'undefined' ? undefined : window[GLOBAL_SYMBOL]);
+
 /** Called when user (or code) switches to another tab; receives tab descriptor and optional element id. */
 export type UseDiplodocTabsCallback = (tab: Tab, currentTabId?: string) => void;
 
 /**
  * Access tabs API and optionally listen to tab switch events.
+ * Without the runtime, actions do nothing and history getters return empty objects.
  * @param callback - If provided, called on each tab switch (tab, currentTabId).
  * @returns Object with selectTabById, selectTab, configure, restoreTabs, onPageChanged, and persistence helpers.
  */
 export function useDiplodocTabs(callback: UseDiplodocTabsCallback | undefined = undefined) {
-    if (callback !== undefined) {
-        const selectTabHandle = useCallback(
-            ({tab, currentTabId}: SelectedTabEvent) => {
-                callback(tab, currentTabId);
-            },
-            [callback],
-        );
+    useEffect(() => {
+        if (!callback) {
+            return undefined;
+        }
 
-        useEffect(() => window[GLOBAL_SYMBOL].onSelectTab(selectTabHandle), [selectTabHandle]);
-    }
+        return getController()?.onSelectTab(({tab, currentTabId}: SelectedTabEvent) => {
+            callback(tab, currentTabId);
+        });
+    }, [callback]);
 
     return {
         selectTabById: useCallback(
             (tabId: string, options?: ISelectTabByIdOptions) =>
-                window[GLOBAL_SYMBOL].selectTabById(tabId, options),
+                getController()?.selectTabById(tabId, options),
             [],
         ),
-        selectTab: useCallback((tab: Tab) => window[GLOBAL_SYMBOL].selectTab(tab), []),
+        selectTab: useCallback((tab: Tab) => getController()?.selectTab(tab), []),
         configure: useCallback(
-            (options: Partial<TabsControllerOptions>) => window[GLOBAL_SYMBOL].configure(options),
+            (options: Partial<TabsControllerOptions>) => getController()?.configure(options),
             [],
         ),
         restoreTabs: useCallback(
-            (tabsHistory: TabsHistory) => window[GLOBAL_SYMBOL].restoreTabs(tabsHistory),
+            (tabsHistory: TabsHistory) => getController()?.restoreTabs(tabsHistory),
             [],
         ),
-        onPageChanged: useCallback(() => window[GLOBAL_SYMBOL].onPageChanged(), []),
+        onPageChanged: useCallback(() => getController()?.onPageChanged(), []),
         getTabsFromLocalStorage: useCallback(
-            () => window[GLOBAL_SYMBOL].getTabsFromLocalStorage(),
+            (): TabsHistory => getController()?.getTabsFromLocalStorage() ?? {},
             [],
         ),
         getTabsFromSearchQuery: useCallback(
-            () => window[GLOBAL_SYMBOL].getTabsFromSearchQuery(),
+            (): TabsHistory => getController()?.getTabsFromSearchQuery() ?? {},
             [],
         ),
         getCurrentPageTabHistory: useCallback(
-            (tabsHistory: TabsHistory) =>
-                window[GLOBAL_SYMBOL].getCurrentPageTabHistory(tabsHistory),
+            (tabsHistory: TabsHistory): TabsHistory =>
+                getController()?.getCurrentPageTabHistory(tabsHistory) ?? {},
             [],
         ),
         updateLocalStorageWithTabs: useCallback(
-            (tabsHistory: TabsHistory) =>
-                window[GLOBAL_SYMBOL].updateLocalStorageWithTabs(tabsHistory),
+            (tabsHistory: TabsHistory) => getController()?.updateLocalStorageWithTabs(tabsHistory),
             [],
         ),
         updateQueryParamWithTabs: useCallback(
-            (tabsHistory: TabsHistory) =>
-                window[GLOBAL_SYMBOL].updateQueryParamWithTabs(tabsHistory),
+            (tabsHistory: TabsHistory) => getController()?.updateQueryParamWithTabs(tabsHistory),
             [],
         ),
     };
